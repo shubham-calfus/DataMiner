@@ -10,13 +10,13 @@
         "name": "test_suite_tasks",
         "type": "select",
         "required": true,
-        "description": "A test-suite driven trigger that supplies test_suite_id and the ordered recording files to execute.",
+        "description": "A test-suite driven trigger for the standalone raw Playwright runner.",
         "friendly_name": "Test Suite Tasks",
         "children": [
           {
             "name": "test_suite_name",
             "type": "string",
-            "description": "Provide test suite name.",
+            "description": "Suite id/name used to group the DataMiner run and artifacts.",
             "friendly_name": "Test suite name",
             "required": true
           },
@@ -25,14 +25,21 @@
             "type": "select",
             "is_multiple": true,
             "required": true,
-            "description": "Select recording scripts to include in the run.",
+            "description": "Select the stored raw Playwright .py recordings to execute.",
             "friendly_name": "Select recordings"
+          },
+          {
+            "name": "execution_mode",
+            "type": "dropdown",
+            "required": false,
+            "description": "Parallel:parallel, Sequential:sequential",
+            "friendly_name": "Execution mode"
           },
           {
             "name": "files",
             "type": "file",
             "required": false,
-            "description": "Optional replacement Playwright script files.",
+            "description": "Optional uploaded .py files that override the selected recordings for this run.",
             "friendly_name": "Upload Script Files",
             "accepts": ".py"
           }

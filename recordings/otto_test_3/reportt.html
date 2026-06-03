@@ -1,0 +1,55 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width, initial-scale=1'/><title>otto_test_3 · DataMiner</title><style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0;
+       background: #0f1626; color: #e8edf6; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.sub { color: #93a1bf; font-size: 13px; margin-bottom: 24px; }
+.summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+.tile { background: #182238; border: 1px solid #26344f; border-radius: 10px;
+        padding: 12px 18px; min-width: 96px; }
+.tile .label { color: #93a1bf; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.tile .value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+.value.passed { color: #4ade80; } .value.failed { color: #f87171; }
+.rec { background: #141d30; border: 1px solid #26344f; border-radius: 12px;
+       margin-bottom: 22px; overflow: hidden; }
+.rec-head { display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 18px; border-bottom: 1px solid #26344f; }
+.rec-head .name { font-weight: 600; font-size: 15px; }
+.badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.badge.passed { background: rgba(74,222,128,.15); color: #4ade80; }
+.badge.failed { background: rgba(248,113,113,.15); color: #f87171; }
+.rec-meta { padding: 8px 18px; color: #93a1bf; font-size: 12px; border-bottom: 1px solid #1f2b44; }
+.rec-error { padding: 10px 18px; color: #fca5a5; font-size: 13px; background: rgba(248,113,113,.07);
+             white-space: pre-wrap; word-break: break-word; }
+.rec-snaps { padding: 8px 18px; font-size: 12px; color: #93a1bf; border-bottom: 1px solid #1f2b44;
+             background: rgba(96,165,250,.06); word-break: break-word; }
+.rec-snaps .snap { color: #93c5fd; text-decoration: none; margin-right: 12px; }
+.rec-snaps .snap:hover { text-decoration: underline; }
+.rec-snaps code { color: #cbd5e1; }
+.rec-replay { padding: 8px 18px; font-size: 12px; color: #b7f0c5; border-bottom: 1px solid #1f2b44;
+              background: rgba(74,222,128,.07); word-break: break-word; }
+.rec-replay .bundle { color: #86efac; text-decoration: none; margin-right: 12px; }
+.rec-replay .bundle:hover { text-decoration: underline; }
+.rec-replay code { color: #d1fae5; }
+.step { display: flex; gap: 16px; padding: 16px 18px; border-bottom: 1px solid #1f2b44; }
+.step:last-child { border-bottom: none; }
+.step .thumb { flex: 0 0 280px; }
+.step .thumb img { width: 100%; border-radius: 8px; border: 1px solid #2c3a58; display: block; }
+.step .thumb .noimg { color: #5d6b88; font-size: 12px; padding: 40px 0; text-align: center;
+                      border: 1px dashed #2c3a58; border-radius: 8px; }
+.step .body { flex: 1; min-width: 0; }
+.step .row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.step .idx { color: #5d6b88; font-variant-numeric: tabular-nums; font-size: 12px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.dot.success { background: #4ade80; } .dot.failed { background: #f87171; }
+.step .label { font-size: 14px; word-break: break-word; }
+.step .ctx { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.step .ctx-pill { font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+                  color: #93c5fd; background: rgba(147,197,253,.12); border: 1px solid rgba(147,197,253,.22);
+                  border-radius: 999px; padding: 2px 8px; }
+.step .ctx-text { color: #93a1bf; font-size: 12px; }
+.step .time { color: #6b7a9c; font-size: 11px; }
+.step .err { color: #fca5a5; font-size: 12px; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+.empty { color: #93a1bf; padding: 18px; font-size: 13px; }
+</style></head><body><div class="wrap"><h1>otto_test_3</h1><div class="sub">Playwright raw-script execution report</div><div class="summary"><div class="tile"><div class="label">Recordings</div><div class="value">1</div></div><div class="tile"><div class="label">Passed</div><div class="value passed">0</div></div><div class="tile"><div class="label">Failed</div><div class="value failed">1</div></div></div><div class="rec"><div class="rec-head"><span class="name">otto_test_3</span><span class="badge failed">FAILED</span></div><div class="rec-meta">0 step(s) · 0 passed · duration 0.0s · exit -1</div><div class="rec-error">Raw script contains template placeholders: first_name, last_name, url. DataMiner executes the raw script only and does not substitute inline parameters or sibling _params.xlsx values. Materialize these values into the recording before running it.</div><div class="empty">No steps were captured. See error above or the run logs.</div></div></div></body></html>

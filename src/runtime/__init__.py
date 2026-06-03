@@ -1,1 +1,1 @@
-"""Runtime helpers for DataMiner: raw-script instrumentation and parameter substitution."""
+"""Runtime helpers for DataMiner: instrumentation and workbook parameter substitution."""

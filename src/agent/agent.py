@@ -2,16 +2,18 @@
 DataMiner agent.
 
 A small, generic Playwright runner: given a suite of raw codegen recordings, it
-executes each one unmodified, captures a screenshot + log after every action, and
-returns an HTML report download link plus a summary. It is intentionally NOT a
+executes each one with sibling-workbook placeholder substitution, captures a
+screenshot + log after every action, and returns an HTML report download link
+plus a summary. It is intentionally NOT a
 parent/child workflow tree and carries none of the Oracle-specific recovery,
-optimizer, or experience machinery -- it only runs the raw script.
+optimizer, or experience machinery.
 """
 
 from __future__ import annotations
 
 import asyncio
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 from aetherion_sdk import agent, toolExecutor
@@ -26,6 +28,49 @@ _REPORT_TIMEOUT = timedelta(minutes=5)
 _NO_RETRY = RetryPolicy(maximum_attempts=1)
 
 
+def _normalize_recording_entry(recording: Any) -> dict[str, Any] | None:
+    if isinstance(recording, str):
+        file_key = recording.strip()
+        if not file_key:
+            return None
+        return {"file": file_key, "name": Path(file_key).name}
+
+    if not isinstance(recording, dict):
+        return None
+
+    file_key = str(
+        recording.get("file")
+        or recording.get("file_key")
+        or recording.get("object_key")
+        or recording.get("uploaded_file")
+        or recording.get("path")
+        or ""
+    ).strip()
+    if not file_key:
+        return None
+
+    normalized = dict(recording)
+    normalized.setdefault("file", file_key)
+    normalized.setdefault("name", Path(file_key).name)
+    return normalized
+
+
+def _normalize_recordings(raw_recordings: Any) -> list[dict[str, Any]]:
+    if isinstance(raw_recordings, (str, dict)):
+        raw_items = [raw_recordings]
+    elif isinstance(raw_recordings, list):
+        raw_items = raw_recordings
+    else:
+        return []
+
+    normalized: list[dict[str, Any]] = []
+    for item in raw_items:
+        entry = _normalize_recording_entry(item)
+        if entry is not None:
+            normalized.append(entry)
+    return normalized
+
+
 def _extract_trigger(payload: dict[str, Any]) -> tuple[str, list[dict[str, Any]], str]:
     if isinstance(payload.get("0"), dict):
         data = payload["0"]
@@ -36,8 +81,13 @@ def _extract_trigger(payload: dict[str, Any]) -> tuple[str, list[dict[str, Any]]
     else:
         data = payload
 
-    test_suite_id = str(data.get("test_suite_id", "")).strip()
-    recordings = data.get("recordings") or []
+    test_suite_id = str(data.get("test_suite_id") or data.get("test_suite_name") or "").strip()
+    recordings = _normalize_recordings(data.get("recordings"))
+    if not recordings:
+        recordings = _normalize_recordings(data.get("select_recordings"))
+    uploaded_files = _normalize_recordings(data.get("files") or data.get("uploaded_files"))
+    if uploaded_files:
+        recordings = uploaded_files
     execution_mode = str(data.get("execution_mode", "parallel") or "parallel").lower()
     if execution_mode not in {"parallel", "sequential"}:
         execution_mode = "parallel"
@@ -86,6 +136,8 @@ async def DataMinerAgent(payload: dict[str, Any]) -> list[dict[str, Any]]:
 
     manifest_keys: dict[str, str] = {}
     ordered_names: list[str] = []
+    mhtml_links: list[dict[str, Any]] = []
+    replay_links: list[dict[str, Any]] = []
     passed = failed = 0
 
     for recording, result in zip(ordered, results, strict=False):
@@ -112,6 +164,28 @@ async def DataMinerAgent(payload: dict[str, Any]) -> list[dict[str, Any]]:
         else:
             failed += 1
         manifest_keys[name] = result.get("result_s3_key", "")
+        mhtml_key = result.get("page_mhtml_s3_key")
+        if mhtml_key:
+            mhtml_links.append(
+                {
+                    "type": "s3_download_link",
+                    "title": f"Full Page Snapshot — {name}",
+                    "file_key": mhtml_key,
+                    "label": "Download Page MHTML",
+                    "extension": "mhtml",
+                }
+            )
+        replay_key = result.get("replay_bundle_s3_key")
+        if replay_key:
+            replay_links.append(
+                {
+                    "type": "s3_download_link",
+                    "title": f"Local Replay Bundle — {name}",
+                    "file_key": replay_key,
+                    "label": "Download Replay Bundle",
+                    "extension": "zip",
+                }
+            )
 
     report_key = await toolExecutor.execute(
         "generate_html_report",
@@ -131,6 +205,8 @@ async def DataMinerAgent(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "label": "Download HTML Report",
             "extension": "html",
         },
+        *mhtml_links,
+        *replay_links,
         {
             "type": "summary",
             "test_suite_id": test_suite_id,
@@ -138,5 +214,7 @@ async def DataMinerAgent(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "passed": passed,
             "failed": failed,
             "execution_mode": execution_mode,
+            "snapshots": len(mhtml_links),
+            "replays": len(replay_links),
         },
     ]

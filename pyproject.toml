@@ -8,9 +8,13 @@ requires-python = ">=3.12.10,<3.13"
 dependencies = [
     "aetherion-sdk @ https://sdk.sbox.aetherion.io/Darwin/aetherion_sdk-0.0.32-cp312-cp312-macosx_15_0_arm64.whl",
     "boto3>=1.34.0",
+    "openpyxl>=3.1.0",
     "playwright>=1.58.0",
     "ursa==0.0.57",
 ]
+
+[project.scripts]
+dataminer-aetherion = "src.dev_cli:main"
 
 [dependency-groups]
 dev = [
